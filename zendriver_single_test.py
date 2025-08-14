@@ -15,6 +15,7 @@ from datetime import datetime
 import zendriver as zd
 from zendriver import Tab
 from dotenv import load_dotenv
+from desktop_notifier import DesktopNotifier, DEFAULT_SOUND
 
 # Load environment variables
 load_dotenv()
@@ -36,6 +37,7 @@ class ZendriverVisaTest:
         self.password = os.getenv('PASSWORD')
         self.booking_id = 656  # Use 656 for testing, will change to 694 later
         # self.booking_id = 694  # Use 656 for testing, will change to 694 later
+        self.notifier = DesktopNotifier()
         
         # Load form data from environment (only fields from image)
         self.form_data = {
@@ -532,6 +534,15 @@ class ZendriverVisaTest:
             if 'booking' in current_url.lower():
                 logger.info("✅ Successfully reached booking page!")
                 
+                # Send desktop notification for reaching booking page
+                try:
+                    await self.notifier.send(
+                        title="Booking Page Reached",
+                        message="Successfully reached booking page - starting autofill!",
+                    )
+                except Exception as e:
+                    logger.info(f"📢 Desktop notification not available: {e}")
+                
                 # Check for booking content vs no appointments message
                 page_content = await page.evaluate('document.documentElement.outerHTML')
                 page_text = page_content.lower()
@@ -548,15 +559,15 @@ class ZendriverVisaTest:
                     logger.info("🎉 SUCCESS! Visa appointments are available!")
                     logger.info(f"✅ Found booking indicators: {found_success}")
                     
-                    # Send success notification
+                    # Send additional success notification
                     try:
-                        import subprocess
-                        subprocess.run([
-                            'osascript', '-e',
-                            'display notification "Schengen visa appointments available!" with title "Visa Monitor SUCCESS"'
-                        ])
-                    except:
-                        logger.info("📢 Desktop notification not available")
+                        await self.notifier.send(
+                            title="Visa Monitor SUCCESS",
+                            message="Schengen visa appointments available!",
+                            sound=DEFAULT_SOUND
+                        )
+                    except Exception as e:
+                        logger.info(f"📢 Desktop notification not available: {e}")
                     
                     # Attempt to autofill the booking form
                     logger.info("📝 Attempting to autofill booking form...")
