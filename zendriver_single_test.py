@@ -35,8 +35,8 @@ class ZendriverVisaTest:
     def __init__(self):
         self.email = os.getenv('EMAIL')
         self.password = os.getenv('PASSWORD')
-        self.booking_id = 656  # Use 656 for testing, will change to 694 later
-        # self.booking_id = 694  # Use 656 for testing, will change to 694 later
+        # self.booking_id = 656  # Use 656 for testing, will change to 694 later
+        self.booking_id = 694  # Use 656 for testing, will change to 694 later
         self.notifier = DesktopNotifier()
         
         # Load form data from environment (only fields from image)
@@ -409,7 +409,7 @@ class ZendriverVisaTest:
             logger.info("🔑 Phase 1: Intentional profile login (expected to fail)...")
             profile_dir = "/tmp/zendriver_profile"
             browser = await zd.start(
-                # user_data_dir=profile_dir,
+                user_data_dir=profile_dir,
                 headless=False
             )
             
@@ -453,7 +453,7 @@ class ZendriverVisaTest:
             await self.intentional_profile_fail()
             
             logger.info("✅ Phase 1 complete, waiting before Phase 2...")
-            await asyncio.sleep(15)  # Wait longer for session state to propagate
+            await asyncio.sleep(2)  # Wait longer for session state to propagate
             
             # Phase 2: Use fresh browser without profile
             logger.info("🆕 Phase 2: Starting fresh browser session...")
