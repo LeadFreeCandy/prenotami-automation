@@ -38,6 +38,7 @@ class ZendriverVisaTest:
         # self.booking_id = 656  # Use 656 for testing, will change to 694 later
         self.booking_id = 694  # Use 656 for testing, will change to 694 later
         self.notifier = DesktopNotifier()
+        self.attempts_log_file = 'visa_booking_attempts.log'
         
         # Load form data from environment (only fields from image)
         self.form_data = {
@@ -52,6 +53,21 @@ class ZendriverVisaTest:
         
         if not self.email or not self.password:
             raise ValueError("EMAIL and PASSWORD must be set in .env file")
+    
+    def log_attempt(self, attempt_num: int, status: str, details: str = ""):
+        """Log each booking attempt to a dedicated file."""
+        timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        log_entry = f"[{timestamp}] Attempt {attempt_num:3d}/100 | Status: {status:20s} | {details}\n"
+        
+        try:
+            with open(self.attempts_log_file, 'a', encoding='utf-8') as f:
+                f.write(log_entry)
+                f.flush()
+        except Exception as e:
+            logger.warning(f"Failed to write to attempts log: {e}")
+        
+        # Also log to console
+        logger.info(f"📊 Attempt {attempt_num}/100 - {status} - {details}")
     
     async def random_delay(self, min_seconds=1.0, max_seconds=3.0):
         """Human-like random delay."""
@@ -507,155 +523,110 @@ class ZendriverVisaTest:
                 logger.error("❌ Authentication failed - redirected to login")
                 return False
             
-            # Navigate directly to the booking page
+            logger.info("✅ Successfully logged in! Now checking booking availability 100 times...")
+            
+            # Initialize the attempts log file with a header for this session
+            session_start = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            with open(self.attempts_log_file, 'a', encoding='utf-8') as f:
+                f.write(f"\n{'='*80}\n")
+                f.write(f"NEW SESSION STARTED: {session_start}\n")
+                f.write(f"Booking ID: {self.booking_id}\n")
+                f.write(f"{'='*80}\n")
+            
+            # Loop to check booking page 100 times without logging out
             booking_url = f"https://prenotami.esteri.it/Services/Booking/{self.booking_id}"
-            logger.info(f"🎯 Navigating directly to booking page: {booking_url}")
-            page = await browser.get(booking_url)
             
-            # Wait for page to be fully loaded and idle
-            logger.info("⏳ Waiting for page to fully load...")
-            await asyncio.sleep(5)  # Wait for initial load
+            for attempt in range(1, 101):
+                self.log_attempt(attempt, "STARTING", "Navigating to booking page")
+                
+                # Navigate directly to the booking page
+                page = await browser.get(booking_url)
             
-            # Wait for document ready state
-            await page.evaluate('new Promise(resolve => { if (document.readyState === "complete") resolve(); else window.addEventListener("load", resolve); })')
-            await self.random_delay(3, 5)
-            
-            # Check what happened
-            current_url = await page.evaluate('window.location.href')
-            current_title = await page.evaluate('document.title')
-            logger.info(f"📍 Booking page URL: {current_url}")
-            logger.info(f"📄 Booking page Title: {current_title}")
-            
-            # Check if we successfully reached the booking page
-            if 'login' in current_url.lower() or 'ReturnUrl' in current_url:
-                logger.error("❌ Redirected to login - authentication failed")
-                return False
-            
-            if 'booking' in current_url.lower():
-                logger.info("✅ Successfully reached booking page!")
+                # Wait for page to be fully loaded and idle
+                logger.info("⏳ Waiting for page to fully load...")
+                await asyncio.sleep(3)  # Reduced wait time for faster checking
                 
-                # Send desktop notification for reaching booking page
-                try:
-                    await self.notifier.send(
-                        title="Booking Page Reached",
-                        message="Successfully reached booking page - starting autofill!",
-                    )
-                except Exception as e:
-                    logger.info(f"📢 Desktop notification not available: {e}")
+                # Wait for document ready state
+                await page.evaluate('new Promise(resolve => { if (document.readyState === "complete") resolve(); else window.addEventListener("load", resolve); })')
+                await self.random_delay(1, 2)  # Reduced delay
                 
-                # Check for booking content vs no appointments message
-                page_content = await page.evaluate('document.documentElement.outerHTML')
-                page_text = page_content.lower()
+                # Check what happened
+                current_url = await page.evaluate('window.location.href')
                 
-                # Look for success indicators (actual booking page)
-                success_indicators = ['select date', 'calendar', 'schedule', 'time slot', 'available dates', 'appointment', 'data disponibili']
-                found_success = [indicator for indicator in success_indicators if indicator in page_text]
+                # Check if we successfully reached the booking page
+                if 'login' in current_url.lower() or 'ReturnUrl' in current_url:
+                    self.log_attempt(attempt, "SESSION_EXPIRED", f"Redirected to login - URL: {current_url}")
+                    continue
                 
-                # Look for failure indicators (no appointments)
-                failure_indicators = ['no appointments', 'nessun appuntamento', 'non ci sono appuntamenti', 'unavailable', 'not available']
-                found_failure = [indicator for indicator in failure_indicators if indicator in page_text]
-                
-                if found_success:
-                    logger.info("🎉 SUCCESS! Visa appointments are available!")
-                    logger.info(f"✅ Found booking indicators: {found_success}")
+                if 'booking' in current_url.lower():
+                    self.log_attempt(attempt, "PAGE_REACHED", f"Successfully reached booking page - URL: {current_url}")
                     
-                    # Send additional success notification
-                    try:
-                        await self.notifier.send(
-                            title="Visa Monitor SUCCESS",
-                            message="Schengen visa appointments available!",
-                            sound=DEFAULT_SOUND
-                        )
-                    except Exception as e:
-                        logger.info(f"📢 Desktop notification not available: {e}")
+                    # Check for booking content vs no appointments message
+                    page_content = await page.evaluate('document.documentElement.outerHTML')
+                    page_text = page_content.lower()
                     
-                    # Attempt to autofill the booking form
-                    logger.info("📝 Attempting to autofill booking form...")
-                    autofill_success = await self.autofill_booking_form(page)
+                    # Look for success indicators (actual booking page)
+                    success_indicators = ['select date', 'calendar', 'schedule', 'time slot', 'available dates', 'appointment', 'data disponibili']
+                    found_success = [indicator for indicator in success_indicators if indicator in page_text]
                     
-                    if autofill_success:
-                        logger.info("✅ Form autofill completed successfully")
+                    # Look for failure indicators (no appointments)
+                    failure_indicators = ['no appointments', 'nessun appuntamento', 'non ci sono appuntamenti', 'unavailable', 'not available']
+                    found_failure = [indicator for indicator in failure_indicators if indicator in page_text]
+                    
+                    if found_success:
+                        self.log_attempt(attempt, "🎉 APPOINTMENTS_FOUND", f"SUCCESS! Found indicators: {found_success}")
+                        logger.info(f"🎉 SUCCESS on attempt {attempt}! Visa appointments are available!")
                         
-                        # Look for submit/continue button
+                        # Send success notification
                         try:
-                            submit_button = await page.find(text="Submit", best_match=True)
-                            if not submit_button:
-                                submit_button = await page.find(text="Continue", best_match=True)
-                            if not submit_button:
-                                submit_button = await page.find(text="Next", best_match=True)
+                            await self.notifier.send(
+                                title="Visa Monitor SUCCESS",
+                                message=f"Schengen visa appointments available! (Found on attempt {attempt})",
+                                sound=DEFAULT_SOUND
+                            )
+                        except Exception as e:
+                            logger.info(f"📢 Desktop notification not available: {e}")
+                        
+                        # Attempt to autofill the booking form
+                        logger.info("📝 Attempting to autofill booking form...")
+                        autofill_success = await self.autofill_booking_form(page)
+                        
+                        if autofill_success:
+                            self.log_attempt(attempt, "FORM_FILLED", "Autofill completed successfully - ready for manual review")
+                            logger.info("✅ Form autofill completed successfully")
+                            logger.info("🔍 Browser will remain open for manual review and submission")
+                            logger.info("⏳ Press Ctrl+C when you want to close the browser")
                             
-                            if submit_button:
-                                logger.info("🎯 Found submit button - ready to proceed")
-                                # Note: Not clicking automatically to allow manual review
-                                logger.info("⏸️ Form filled - manual review recommended before submission")
-                            else:
-                                logger.info("⚠️ Submit button not found - form may need manual submission")
-                        except:
-                            logger.info("⚠️ Could not locate submit button")
+                            # Keep browser open for manual interaction
+                            try:
+                                while True:
+                                    await asyncio.sleep(5)
+                            except KeyboardInterrupt:
+                                logger.info("👋 User requested browser closure")
                         
-                        logger.info("🔍 Browser will remain open for manual review and submission")
-                        logger.info("⏳ Press Ctrl+C when you want to close the browser")
-                        
-                        # Keep browser open for manual interaction
-                        try:
-                            while True:
-                                await asyncio.sleep(5)
-                        except KeyboardInterrupt:
-                            logger.info("👋 User requested browser closure")
-                    else:
-                        logger.warning("⚠️ Form autofill failed - manual filling required")
-                        logger.info("🔍 Browser will remain open for manual form filling")
-                        logger.info("⏳ Press Ctrl+C when you want to close the browser")
-                        
-                        # Keep browser open for manual interaction
-                        try:
-                            while True:
-                                await asyncio.sleep(5)
-                        except KeyboardInterrupt:
-                            logger.info("👋 User requested browser closure")
+                        return True
                     
-                    return True
-                
-                elif found_failure:
-                    logger.info("📋 No appointments available")
-                    logger.info(f"❌ Found no-appointment indicators: {found_failure}")
-                    return False
+                    elif found_failure:
+                        self.log_attempt(attempt, "NO_APPOINTMENTS", f"No slots available - Found indicators: {found_failure}")
+                        
+                    else:
+                        self.log_attempt(attempt, "UNCLEAR_STATUS", "Reached booking page but status unclear")
                 
                 else:
-                    logger.info("✅ Reached booking page - checking for any appointment options...")
-                    
-                    # Try autofill even if indicators are unclear
-                    logger.info("📝 Attempting to autofill booking form...")
-                    autofill_success = await self.autofill_booking_form(page)
-                    
-                    if autofill_success:
-                        logger.info("✅ Form autofill completed - booking page accessible")
-                        logger.info("🔍 Browser will remain open for manual review and submission")
-                        logger.info("⏳ Press Ctrl+C when you want to close the browser")
-                        
-                        # Keep browser open for manual interaction
-                        try:
-                            while True:
-                                await asyncio.sleep(5)
-                        except KeyboardInterrupt:
-                            logger.info("👋 User requested browser closure")
-                        return True
-                    else:
-                        logger.info("⚠️ Could not autofill - may need manual intervention")
-                        logger.info("🔍 Browser will remain open for manual form filling")
-                        logger.info("⏳ Press Ctrl+C when you want to close the browser")
-                        
-                        # Keep browser open for manual interaction
-                        try:
-                            while True:
-                                await asyncio.sleep(5)
-                        except KeyboardInterrupt:
-                            logger.info("👋 User requested browser closure")
-                        return True
+                    self.log_attempt(attempt, "PAGE_NOT_REACHED", f"Failed to reach booking page - URL: {current_url}")
+                
+                # Wait before next attempt (shorter delay for faster checking)
+                if attempt < 100:
+                    await self.random_delay(2, 4)
             
-            else:
-                logger.error("❌ Did not reach booking page")
-                return False
+            # Log session completion
+            session_end = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            with open(self.attempts_log_file, 'a', encoding='utf-8') as f:
+                f.write(f"SESSION COMPLETED: {session_end} - No appointments found in 100 attempts\n")
+                f.write(f"{'='*80}\n")
+            
+            logger.info("📋 Completed all 100 attempts - no appointments found")
+            return False
             
         except Exception as e:
             logger.error(f"❌ Test failed with error: {e}")

@@ -19,7 +19,7 @@ def run_visa_monitor():
         result = subprocess.run([
             sys.executable, 
             "zendriver_single_test.py"
-        ], capture_output=False, text=True, timeout=300)  # 5 minute timeout
+        ], capture_output=False, text=True, timeout=600)  # 5 minute timeout
         
         if result.returncode == 0:
             print(f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}] Visa monitor completed successfully")

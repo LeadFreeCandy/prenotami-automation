@@ -1,0 +1,66 @@
+
+================================================================================
+NEW SESSION STARTED: 2025-08-13 19:36:04
+Booking ID: 694
+================================================================================
+[2025-08-13 19:36:04] Attempt   1/100 | Status: STARTING             | Navigating to booking page
+[2025-08-13 19:38:27] Attempt   1/100 | Status: PAGE_NOT_REACHED     | Failed to reach booking page - URL: https://prenotami.esteri.it/Services
+[2025-08-13 19:38:29] Attempt   2/100 | Status: STARTING             | Navigating to booking page
+[2025-08-13 19:38:35] Attempt   2/100 | Status: PAGE_NOT_REACHED     | Failed to reach booking page - URL: https://prenotami.esteri.it/Services
+[2025-08-13 19:38:37] Attempt   3/100 | Status: STARTING             | Navigating to booking page
+[2025-08-13 19:38:43] Attempt   3/100 | Status: PAGE_NOT_REACHED     | Failed to reach booking page - URL: https://prenotami.esteri.it/Services
+[2025-08-13 19:38:47] Attempt   4/100 | Status: STARTING             | Navigating to booking page
+[2025-08-13 19:42:38] Attempt   4/100 | Status: PAGE_NOT_REACHED     | Failed to reach booking page - URL: chrome-error://chromewebdata/
+[2025-08-13 19:42:41] Attempt   5/100 | Status: STARTING             | Navigating to booking page
+
+================================================================================
+NEW SESSION STARTED: 2025-08-13 19:46:38
+Booking ID: 694
+================================================================================
+[2025-08-13 19:46:38] Attempt   1/100 | Status: STARTING             | Navigating to booking page
+[2025-08-13 19:49:00] Attempt   1/100 | Status: PAGE_NOT_REACHED     | Failed to reach booking page - URL: https://prenotami.esteri.it/Services
+[2025-08-13 19:49:03] Attempt   2/100 | Status: STARTING             | Navigating to booking page
+[2025-08-13 19:49:08] Attempt   2/100 | Status: PAGE_NOT_REACHED     | Failed to reach booking page - URL: https://prenotami.esteri.it/Services
+[2025-08-13 19:49:11] Attempt   3/100 | Status: STARTING             | Navigating to booking page
+[2025-08-13 19:49:16] Attempt   3/100 | Status: PAGE_NOT_REACHED     | Failed to reach booking page - URL: https://prenotami.esteri.it/Services
+[2025-08-13 19:49:20] Attempt   4/100 | Status: STARTING             | Navigating to booking page
+[2025-08-13 19:53:10] Attempt   4/100 | Status: PAGE_NOT_REACHED     | Failed to reach booking page - URL: chrome-error://chromewebdata/
+[2025-08-13 19:53:13] Attempt   5/100 | Status: STARTING             | Navigating to booking page
+
+================================================================================
+NEW SESSION STARTED: 2025-08-13 19:55:02
+Booking ID: 694
+================================================================================
+[2025-08-13 19:55:02] Attempt   1/100 | Status: STARTING             | Navigating to booking page
+[2025-08-13 19:58:53] Attempt   1/100 | Status: PAGE_NOT_REACHED     | Failed to reach booking page - URL: chrome-error://chromewebdata/
+[2025-08-13 19:58:56] Attempt   2/100 | Status: STARTING             | Navigating to booking page
+[2025-08-13 20:01:16] Attempt   2/100 | Status: PAGE_NOT_REACHED     | Failed to reach booking page - URL: chrome-error://chromewebdata/
+[2025-08-13 20:01:18] Attempt   3/100 | Status: STARTING             | Navigating to booking page
+
+================================================================================
+NEW SESSION STARTED: 2025-08-13 20:05:29
+Booking ID: 694
+================================================================================
+[2025-08-13 20:05:29] Attempt   1/100 | Status: STARTING             | Navigating to booking page
+[2025-08-13 20:09:19] Attempt   1/100 | Status: PAGE_NOT_REACHED     | Failed to reach booking page - URL: chrome-error://chromewebdata/
+[2025-08-13 20:09:23] Attempt   2/100 | Status: STARTING             | Navigating to booking page
+[2025-08-13 20:10:57] Attempt   2/100 | Status: PAGE_NOT_REACHED     | Failed to reach booking page - URL: chrome-error://chromewebdata/
+[2025-08-13 20:11:00] Attempt   3/100 | Status: STARTING             | Navigating to booking page
+[2025-08-13 20:13:20] Attempt   3/100 | Status: PAGE_NOT_REACHED     | Failed to reach booking page - URL: chrome-error://chromewebdata/
+[2025-08-13 20:13:23] Attempt   4/100 | Status: STARTING             | Navigating to booking page
+
+================================================================================
+NEW SESSION STARTED: 2025-08-13 20:16:02
+Booking ID: 694
+================================================================================
+[2025-08-13 20:16:02] Attempt   1/100 | Status: STARTING             | Navigating to booking page
+[2025-08-13 20:19:54] Attempt   1/100 | Status: PAGE_NOT_REACHED     | Failed to reach booking page - URL: chrome-error://chromewebdata/
+[2025-08-13 20:19:58] Attempt   2/100 | Status: STARTING             | Navigating to booking page
+[2025-08-13 20:23:03] Attempt   2/100 | Status: PAGE_NOT_REACHED     | Failed to reach booking page - URL: chrome-error://chromewebdata/
+[2025-08-13 20:23:05] Attempt   3/100 | Status: STARTING             | Navigating to booking page
+
+================================================================================
+NEW SESSION STARTED: 2025-08-13 20:26:29
+Booking ID: 694
+================================================================================
+[2025-08-13 20:26:29] Attempt   1/100 | Status: STARTING             | Navigating to booking page
